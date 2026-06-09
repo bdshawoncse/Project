@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>DAIS | Digital Legacy Vault - Timer & Inheritance</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #05070c;
+            --bg-elevated: #0c0f1a;
+            --bg-card: #11141f;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-medium: rgba(255, 255, 255, 0.12);
+            --text-primary: #f0f3fa;
+            --text-secondary: #9aa4bf;
+            --text-muted: #6a728f;
+            --accent-cyan: #2dd4bf;
+            --accent-blue: #3b82f6;
+            --accent-violet: #8b5cf6;
+            --accent-gradient: linear-gradient(135deg, #2dd4bf 0%, #3b82f6 50%, #8b5cf6 100%);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --radius-xl: 28px;
+            --radius-lg: 20px;
+            --radius-md: 16px;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-elevated); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 10px; }
+
+        .container { max-width: 1600px; margin: 0 auto; padding: 1.5rem; }
+
+        /* Header */
+        .header {
+            background: rgba(5, 7, 12, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 8px 20px rgba(45, 212, 191, 0.25);
+        }
+
+        .logo span {
+            background: linear-gradient(120deg, #fff, var(--accent-cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1.2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2rem;
+            cursor: pointer;
+            border: 1px solid var(--border-subtle);
+            transition: all 0.3s ease;
+        }
+        .user-profile:hover { background: rgba(45, 212, 191, 0.1); border-color: var(--accent-cyan); }
+
+        /* Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            min-height: calc(100vh - 120px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: rgba(17, 20, 31, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            border: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 5rem;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1.5rem;
+            color: var(--text-muted);
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            padding: 0.875rem 1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: linear-gradient(135deg, rgba(45, 212, 191, 0.15), rgba(59, 130, 246, 0.1));
+            color: var(--accent-cyan);
+            transform: translateX(4px);
+            border-left: 2px solid var(--accent-cyan);
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .content-section.active-section { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Timer Card */
+        .timer-card {
+            background: linear-gradient(135deg, rgba(45,212,191,0.08), rgba(59,130,246,0.05));
+            border-radius: var(--radius-xl);
+            padding: 1.8rem;
+            border: 1px solid var(--border-medium);
+            margin-bottom: 2rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .timer-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .timer-display {
+            font-family: 'Inter', monospace;
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 4px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(0,0,0,0.4);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .input-group label { font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); }
+        .input-group input {
+            background: transparent;
+            border: none;
+            color: var(--accent-cyan);
+            font-weight: 600;
+            font-size: 1rem;
+            width: 70px;
+            outline: none;
+            text-align: center;
+        }
+        .email-group { flex: 1; min-width: 240px; }
+        .email-group input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-subtle);
+            border-radius: 2rem;
+            padding: 0.6rem 1rem;
+            color: white;
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.625rem;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary { background: var(--accent-gradient); color: white; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
+        .btn-primary:hover { transform: translateY(-2px); }
+        .btn-secondary { background: rgba(255, 255, 255, 0.05); color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+        .btn-secondary:hover { background: rgba(45, 212, 191, 0.1); border-color: var(--accent-cyan); color: var(--accent-cyan); }
+        .btn-danger { background: linear-gradient(135deg, var(--danger), #dc2626); color: white; }
+
+        .warning-badge {
+            background: rgba(239,68,68,0.2);
+            border-left: 4px solid var(--danger);
+            padding: 0.8rem;
+            border-radius: 1rem;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+        }
+
+        /* Panels */
+        .panel {
+            background: rgba(17, 20, 31, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        .panel-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .panel-title { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 0.75rem; }
+        .panel-title i { color: var(--accent-cyan); }
+
+        .table-container { overflow-x: auto; padding: 0 0.5rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { padding: 1rem 1.25rem; text-align: left; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.875rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .status-active { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .status-pending { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+        .value-highlight { font-weight: 700; color: var(--accent-cyan); }
+
+        .action-buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .action-btn {
+            padding: 0.5rem 0.875rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+        .action-edit { background: rgba(45, 212, 191, 0.15); color: var(--accent-cyan); border: 1px solid rgba(45, 212, 191, 0.3); }
+        .action-edit:hover { background: var(--accent-gradient); color: white; }
+        .action-delete { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+        .action-delete:hover { background: var(--danger); color: white; }
+
+        .progress-bar { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; overflow: hidden; margin-top: 0.5rem; }
+        .progress-fill { height: 100%; background: var(--accent-gradient); border-radius: 3px; transition: width 0.5s ease; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--bg-elevated);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid var(--accent-cyan);
+            text-align: center;
+        }
+
+        @media (max-width: 1024px) { .dashboard-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { .timer-controls { flex-direction: column; align-items: stretch; } .input-group { justify-content: space-between; } }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo"><div class="logo-icon"><i class="fas fa-hourglass-half"></i></div><span>DAIS | Legacy Vault</span></div>
+            <div class="header-actions">
+                <div class="user-profile" id="userProfile"><i class="fas fa-user-circle" style="font-size: 2rem; color: var(--accent-cyan);"></i><div><strong>John Doe</strong><p style="font-size: 0.7rem;">john.doe@email.com</p></div></div>
+                <button class="btn btn-danger" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <aside class="sidebar">
+                <h3 class="sidebar-title"><i class="fas fa-compass"></i> My Dashboard</h3>
+                <a href="#" class="nav-item active" data-section="timer"><i class="fas fa-hourglass-start"></i> Legacy Timer</a>
+                <a href="#" class="nav-item" data-section="assets"><i class="fas fa-coins"></i> My Assets</a>
+                <a href="#" class="nav-item" data-section="beneficiaries"><i class="fas fa-user-friends"></i> Beneficiaries</a>
+                <a href="#" class="nav-item" data-section="will"><i class="fas fa-file-contract"></i> My Will</a>
+                <a href="#" class="nav-item" data-section="distributions"><i class="fas fa-exchange-alt"></i> Distributions</a>
+                <a href="#" class="nav-item" data-section="notifications"><i class="fas fa-bell"></i> Notifications <span class="status-badge status-pending" style="padding: 0.2rem 0.5rem; margin-left: auto;">3</span></a>
+            </aside>
+
+            <main class="content">
+                <!-- TIMER SECTION (Primary) -->
+                <div id="timerSection" class="content-section active-section">
+                    <div class="timer-card">
+                        <div class="timer-header"><h2><i class="fas fa-shield-alt"></i> Digital Inheritance Timer</h2><div class="timer-display" id="liveTimerDisplay">00:00:00</div></div>
+                        <div class="timer-controls">
+                            <div class="input-group"><label>Hours</label><input type="number" id="hoursInput" min="0" max="720" value="0" step="1"></div>
+                            <div class="input-group"><label>Minutes</label><input type="number" id="minutesInput" min="0" max="59" value="5" step="1"></div>
+                            <div class="input-group"><label>Seconds</label><input type="number" id="secondsInput" min="0" max="59" value="0" step="1"></div>
+                            <div class="input-group email-group"><label><i class="fas fa-envelope"></i> Emergency Email</label><input type="email" id="alertEmailInput" placeholder="guardian@example.com" value="emergency@legacy-alert.com"></div>
+                            <button class="btn btn-primary" id="startTimerBtn"><i class="fas fa-play"></i> Set & Start</button>
+                            <button class="btn btn-secondary" id="resetTimerBtn"><i class="fas fa-redo-alt"></i> Reset</button>
+                        </div>
+                        <div class="warning-badge" id="timerStatusMsg"><i class="fas fa-info-circle"></i> No active timer. Set duration + emergency email, then START. If you do NOT login before timer expires, your full profile + assets will be sent to that email.</div>
+                    </div>
+                    <div class="panel"><div class="panel-header"><div class="panel-title"><i class="fas fa-history"></i> Active Protection Status</div></div>
+                    <div class="table-container"><table><thead><tr><th>Timer Target</th><th>Emergency Email</th><th>Status</th><th>Last Activity</th></tr></thead><tbody id="timerStatusRow"><tr><td colspan="4" style="text-align:center;">No active timer</td></tr></tbody></table></div></div>
+                </div>
+
+                <!-- Assets Section (same as original) -->
+                <div id="assetsSection" class="content-section"><div class="panel"><div class="panel-header"><div class="panel-title"><i class="fas fa-coins"></i> My Digital Assets <span class="status-badge status-active" id="assetCountBadge">5 Total</span></div><div class="panel-actions"><button class="btn btn-primary" id="addAssetBtn"><i class="fas fa-plus"></i> Add Asset</button><button class="btn btn-secondary" id="refreshAssetsBtn"><i class="fas fa-sync-alt"></i> Refresh</button></div></div><div class="table-container"><table id="assetsTable"><thead><tr><th>Asset Name</th><th>Type</th><th>Value (USD)</th><th>Storage Location</th><th>Status</th><th>Actions</th></tr></thead><tbody id="assetsTableBody"></tbody></table></div></div></div>
+
+                <!-- Beneficiaries Section -->
+                <div id="beneficiariesSection" class="content-section"><div class="panel"><div class="panel-header"><div class="panel-title"><i class="fas fa-user-friends"></i> My Beneficiaries</div><div class="panel-actions"><button class="btn btn-primary" id="addBeneficiaryBtn"><i class="fas fa-plus"></i> Add Beneficiary</button></div></div><div class="table-container"><table id="beneficiariesTable"><thead><tr><th>Name</th><th>Relationship</th><th>Allocation %</th><th>Assets Assigned</th><th>Status</th><th>Actions</th></tr></thead><tbody id="beneficiariesTableBody"></tbody></table><div style="padding:1rem 1.5rem; border-top:1px solid var(--border-subtle);"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="color:var(--text-muted);"><i class="fas fa-chart-pie"></i> Total Allocation: <span id="totalAllocation">100</span>%</span><div class="progress-bar" style="width:200px;"><div class="progress-fill" id="allocationFill" style="width:100%"></div></div></div></div></div></div></div>
+
+                <!-- Will Section -->
+                <div id="willSection" class="content-section"><div class="panel"><div class="panel-header"><div class="panel-title"><i class="fas fa-file-contract"></i> My Will Document</div><button class="btn btn-secondary" id="editWillBtn"><i class="fas fa-edit"></i> Edit Will</button></div><div class="table-container"><table><tbody><tr><th>Document ID</th><td>W-2025-001</td></tr><tr><th>Status</th><td><span class="status-badge status-active">Active & Verified</span></td></tr><tr><th>Witnesses</th><td>Sarah Doe, Michael Chen</td></tr><tr><th>Notary</th><td>Jane Wilson</td></tr></tbody></table></div></div></div>
+
+                <!-- Distributions Section -->
+                <div id="distributionsSection" class="content-section"><div class="panel"><div class="panel-header"><div class="panel-title"><i class="fas fa-exchange-alt"></i> Inheritance Distributions</div></div><div class="table-container"><table><thead><tr><th>Asset</th><th>Beneficiary</th><th>Amount</th><th>Percentage</th><th>Status</th></tr></thead><tbody><tr><td>Bitcoin Wallet</td><td>Sarah Doe</td><td>$62,250</td><td>50%</td><td><span class="status-badge status-pending">Pending</span></td></tr><tr><td>Ethereum Vault</td><td>Michael Doe</td><td>$21,800</td><td>25%</td><td><span class="status-badge status-pending">Pending</span></td></tr><tr><td>Patent Portfolio</td><td>Emily Doe</td><td>$62,500</td><td>25%</td><td><span class="status-badge status-pending">Pending</span></td></tr></tbody></table></div></div></div>
+
+                <!-- Notifications Section -->
+                <div id="notificationsSection" class="content-section"><div class="panel"><div class="panel-header"><div class="panel-title"><i class="fas fa-bell"></i> Notifications</div><button class="btn btn-secondary" id="markAllReadBtn"><i class="fas fa-check-double"></i> Mark All Read</button></div><div class="table-container"><table><thead><tr><th>Type</th><th>Message</th><th>Date</th><th>Status</th></tr></thead><tbody><tr><td><i class="fas fa-file-contract"></i> Will Update</td><td>Your will document has been verified</td><td>2025-04-01</td><td><span class="status-badge status-active">Read</span></td></tr><tr style="background:rgba(45,212,191,0.05);"><td><i class="fas fa-user-plus"></i> Beneficiary</td><td>New beneficiary added</td><td>2025-03-30</td><td><span class="status-badge status-pending">Unread</span></td></tr></tbody></table></div></div></div>
+            </main>
+        </div>
+    </div>
+
+    <div id="infoModal" class="modal"><div class="modal-content"><i class="fas fa-paper-plane" style="font-size: 3rem; color: var(--accent-cyan);"></i><h3 id="modalTitle">Legacy Alert</h3><p id="modalMessage" style="margin: 1rem 0;"></p><button class="btn btn-primary" id="closeModalBtn">OK</button></div></div>
+    <div id="deleteModal" class="modal"><div class="modal-content"><i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--warning);"></i><h3>Confirm Deletion</h3><p id="deleteMessage"></p><div class="modal-actions"><button class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button><button class="btn btn-danger" id="confirmDeleteBtn">Delete</button></div></div></div>
+
+    <script>
+        // ----- ASSETS & BENEFICIARIES DATA (original functionality preserved) -----
+        let assets = [
+            { id: 1, name: "Bitcoin Core Wallet", type: "Cryptocurrency", value: 124500, location: "Cold Storage", status: "Verified" },
+            { id: 2, name: "Ethereum Vault", type: "Cryptocurrency", value: 87200, location: "Multisig", status: "Verified" },
+            { id: 3, name: "Commercial Property Deed", type: "Real Estate", value: 340000, location: "Digital Vault", status: "Pending" },
+            { id: 4, name: "IPO Equity Shares", type: "Securities", value: 78500, location: "Brokerage", status: "Verified" },
+            { id: 5, name: "Patent Portfolio", type: "IP", value: 250000, location: "USPTO", status: "Verified" }
+        ];
+        let beneficiaries = [
+            { id: 1, name: "Sarah Doe", relationship: "Spouse", allocation: 50, assets: "Bitcoin, Property", status: "Active" },
+            { id: 2, name: "Michael Doe", relationship: "Son", allocation: 25, assets: "Ethereum, Securities", status: "Active" },
+            { id: 3, name: "Emily Doe", relationship: "Daughter", allocation: 25, assets: "Patent Portfolio", status: "Active" }
+        ];
+        let pendingDelete = null;
+
+        function renderAssets() {
+            const tbody = document.getElementById('assetsTableBody');
+            tbody.innerHTML = assets.map(a => `<tr><td><strong>${a.name}</strong></td><td>${a.type}</td><td class="value-highlight">$${a.value.toLocaleString()}</td><td>${a.location}</td><td><span class="status-badge ${a.status === 'Verified' ? 'status-active' : 'status-pending'}">${a.status}</span></td><td><div class="action-buttons"><button class="action-btn action-edit" onclick="showNotification('Edit ${a.name}')"><i class="fas fa-edit"></i> Edit</button><button class="action-btn action-delete" onclick="openDeleteModal('asset', ${a.id}, '${a.name}')"><i class="fas fa-trash"></i> Delete</button></div></td></tr>`).join('');
+            document.getElementById('assetCountBadge').innerHTML = `${assets.length} Total`;
+        }
+        function renderBeneficiaries() {
+            const totalAlloc = beneficiaries.reduce((s, b) => s + b.allocation, 0);
+            document.getElementById('beneficiariesTableBody').innerHTML = beneficiaries.map(b => `<tr><td><strong>${b.name}</strong></td><td>${b.relationship}</td><td class="value-highlight">${b.allocation}%</td><td>${b.assets}</td><td><span class="status-badge status-active">${b.status}</span></td><td><div class="action-buttons"><button class="action-btn action-edit" onclick="showNotification('Edit ${b.name}')"><i class="fas fa-edit"></i> Edit</button><button class="action-btn action-delete" onclick="openDeleteModal('beneficiary', ${b.id}, '${b.name}')"><i class="fas fa-trash"></i> Delete</button></div></td></tr>`).join('');
+            document.getElementById('totalAllocation').innerText = totalAlloc;
+            document.getElementById('allocationFill').style.width = `${Math.min(totalAlloc, 100)}%`;
+        }
+
+        function openDeleteModal(type, id, name) { pendingDelete = { type, id, name }; document.getElementById('deleteMessage').innerText = `Delete "${name}"?`; document.getElementById('deleteModal').classList.add('active'); }
+        function closeDeleteModal() { document.getElementById('deleteModal').classList.remove('active'); pendingDelete = null; }
+        function confirmDelete() {
+            if(pendingDelete){
+                if(pendingDelete.type === 'asset') { const idx = assets.findIndex(a => a.id === pendingDelete.id); if(idx !== -1) { assets.splice(idx,1); renderAssets(); showNotification(`Deleted ${pendingDelete.name}`, 'success'); } }
+                else if(pendingDelete.type === 'beneficiary') { const idx = beneficiaries.findIndex(b => b.id === pendingDelete.id); if(idx !== -1) { beneficiaries.splice(idx,1); renderBeneficiaries(); showNotification(`Deleted ${pendingDelete.name}`, 'success'); } }
+                closeDeleteModal();
+            }
+        }
+
+        // ----- TIMER + EMAIL DISPATCH LOGIC (core feature) -----
+        let activeTimerInterval = null;
+        let timerRemainingSeconds = 0;
+        let isTimerRunning = false;
+        let currentEmergencyEmail = "";
+
+        // Full user profile (ALL information that will be sent)
+        const userFullData = {
+            fullName: "John Doe",
+            primaryEmail: "john.doe@email.com",
+            walletAddresses: "0xAbC...123 (Ethereum), bc1q...xyz (Bitcoin)",
+            ssn_encrypted: "***-**-1234 (last 4 digits)",
+            beneficiaryPlan: "Sarah 50%, Michael 25%, Emily 25%",
+            assetsList: assets.map(a => `${a.name} (${a.type}): $${a.value.toLocaleString()}`).join(", "),
+            totalValue: "$880,200+",
+            willStatus: "Active & Notarized",
+            lastLoginTimestamp: new Date().toISOString()
+        };
+
+        function updateDisplayFromSeconds(seconds) {
+            if(seconds < 0) seconds = 0;
+            const hrs = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            document.getElementById('liveTimerDisplay').innerText = `${hrs.toString().padStart(2,'0')}:${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+        }
+
+        // Send all user information to emergency email
+        function dispatchAllDataToEmail(email) {
+            if(!email || email.trim() === "") email = "default-backup@legacy.com";
+            const assetDetails = assets.map(a => `   - ${a.name}: $${a.value.toLocaleString()} (${a.type})`).join("\n");
+            const beneficiaryDetails = beneficiaries.map(b => `   - ${b.name}: ${b.allocation}%`).join("\n");
+            const emailBody = `
+⚠️ DIGITAL LEGACY TRIGGER - TIMER EXPIRED ⚠️
+Recipient: ${email}
+User did NOT log in before timer ended.
+
+--- FULL USER INFORMATION ---
+Name: ${userFullData.fullName}
+Primary Email: ${userFullData.primaryEmail}
+Wallet/Keys: ${userFullData.walletAddresses}
+Sensitive ID: ${userFullData.ssn_encrypted}
+Beneficiary Allocation:
+${beneficiaryDetails}
+Will Status: ${userFullData.willStatus}
+Total Asset Value: ${userFullData.totalValue}
+
+--- ASSETS INVENTORY ---
+${assetDetails}
+
+Last recorded login: ${userFullData.lastLoginTimestamp}
+This is an automated inheritance dispatch. Secure this information immediately.
+            `;
+            console.log(`[DISPATCH] To: ${email}\n${emailBody}`);
+            // Show modal to user
+            const modal = document.getElementById('infoModal');
+            document.getElementById('modalTitle').innerHTML = `<i class="fas fa-skull"></i> INHERITANCE TRIGGERED`;
+            document.getElementById('modalMessage').innerHTML = `<strong>Emergency email: ${email}</strong><br><br>⏰ Timer expired without login.<br><br>✅ All user data (assets, wallets, will, beneficiaries) has been securely dispatched to the registered email.<br><br><i class="fas fa-envelope-open-text"></i> Data package sent.`;
+            modal.classList.add('active');
+            document.getElementById('timerStatusMsg').innerHTML = `<i class="fas fa-exclamation-triangle"></i> ⚠️ CRITICAL: Timer expired! Your full digital legacy data was sent to ${email}. Reset timer to prevent future dispatches.`;
+        }
+
+        function stopTimer() {
+            if(activeTimerInterval) { clearInterval(activeTimerInterval); activeTimerInterval = null; }
+            isTimerRunning = false;
+        }
+
+        function startTimerTick() {
+            if(activeTimerInterval) clearInterval(activeTimerInterval);
+            activeTimerInterval = setInterval(() => {
+                if(!isTimerRunning) return;
+                if(timerRemainingSeconds <= 0) {
+                    stopTimer();
+                    dispatchAllDataToEmail(currentEmergencyEmail);
+                    updateDisplayFromSeconds(0);
+                    document.getElementById('timerStatusRow').innerHTML = `<tr><td colspan="4" style="color:var(--danger);">⚠️ DATA DISPATCHED ⚠️</td></tr>`;
+                    isTimerRunning = false;
+                    if(activeTimerInterval) clearInterval(activeTimerInterval);
+                    activeTimerInterval = null;
+                    return;
+                }
+                timerRemainingSeconds--;
+                updateDisplayFromSeconds(timerRemainingSeconds);
+                if(isTimerRunning){
+                    const hrsLeft = Math.floor(timerRemainingSeconds / 3600);
+                    const minsLeft = Math.floor((timerRemainingSeconds % 3600)/60);
+                    const secsLeft = timerRemainingSeconds % 60;
+                    document.getElementById('timerStatusRow').innerHTML = `<tr><td class="value-highlight">${hrsLeft}h ${minsLeft}m ${secsLeft}s</td><td>${currentEmergencyEmail}</td><td><span class="status-badge status-pending"><i class="fas fa-hourglass-half"></i> Active</span></td><--:--</td></tr>`;
+                }
+            }, 1000);
+        }
+
+        function setAndStartTimer() {
+            if(isTimerRunning) { showNotification("Timer already running! Reset first.", "warning"); return; }
+            let hours = parseInt(document.getElementById('hoursInput').value) || 0;
+            let minutes = parseInt(document.getElementById('minutesInput').value) || 0;
+            let seconds = parseInt(document.getElementById('secondsInput').value) || 0;
+            let totalSecs = (hours * 3600) + (minutes * 60) + seconds;
+            if(totalSecs <= 0) { showNotification("Set time > 0 seconds", "error"); return; }
+            let email = document.getElementById('alertEmailInput').value.trim();
+            if(!email || !email.includes('@')) { showNotification("Valid emergency email required", "error"); return; }
+            if(activeTimerInterval) clearInterval(activeTimerInterval);
+            isTimerRunning = false;
+            timerRemainingSeconds = totalSecs;
+            currentEmergencyEmail = email;
+            updateDisplayFromSeconds(timerRemainingSeconds);
+            isTimerRunning = true;
+            startTimerTick();
+            document.getElementById('timerStatusMsg').innerHTML = `<i class="fas fa-shield-alt"></i> ✅ Timer ACTIVE until ${new Date(Date.now()+totalSecs*1000).toLocaleTimeString()}. If you do NOT perform any action (login) before expiry, ALL your data will be sent to ${email}.`;
+            showNotification(`Timer started: ${hours}h ${minutes}m ${seconds}s`, "success");
+        }
+
+        function resetTimer() {
+            if(activeTimerInterval) { clearInterval(activeTimerInterval); activeTimerInterval = null; }
+            isTimerRunning = false;
+            timerRemainingSeconds = 0;
+            currentEmergencyEmail = "";
+            updateDisplayFromSeconds(0);
+            document.getElementById('hoursInput').value = 0;
+            document.getElementById('minutesInput').value = 5;
+            document.getElementById('secondsInput').value = 0;
+            document.getElementById('alertEmailInput').value = "emergency@legacy-alert.com";
+            document.getElementById('timerStatusMsg').innerHTML = `<i class="fas fa-info-circle"></i> Timer reset. Set duration + email, then START. If you don't login before expiry, data will be sent.`;
+            document.getElementById('timerStatusRow').innerHTML = `<td colspan="4" style="text-align:center;">No active timer</td>`;
+            showNotification("Timer reset. No data will be sent.", "info");
+        }
+
+        // USER ACTIVITY = "LOGIN" – any navigation or click cancels timer (prevents data dispatch)
+        function registerUserActivity() {
+            if(isTimerRunning) {
+                stopTimer();
+                const previousEmail = currentEmergencyEmail;
+                isTimerRunning = false;
+                timerRemainingSeconds = 0;
+                updateDisplayFromSeconds(0);
+                document.getElementById('timerStatusMsg').innerHTML = `<i class="fas fa-check-circle" style="color:var(--success);"></i> ✅ User activity detected! Timer deactivated. No data was sent. To re-activate, set a new timer.`;
+                document.getElementById('timerStatusRow').innerHTML = `<td colspan="4">Timer cancelled due to recent login activity</td>`;
+                showNotification("Login detected: Timer cancelled. Your legacy data remains safe.", "success");
+                if(activeTimerInterval) clearInterval(activeTimerInterval);
+                activeTimerInterval = null;
+            }
+        }
+
+        // Helper functions & UI event binding
+        function showNotification(msg, type='info') {
+            const colors = { success:'#10b981', error:'#ef4444', info:'#3b82f6', warning:'#f59e0b' };
+            const icons = { success:'fa-check-circle', error:'fa-exclamation-circle', info:'fa-info-circle', warning:'fa-exclamation-triangle' };
+            const n = document.createElement('div');
+            n.style.cssText = `position:fixed; bottom:2rem; right:2rem; background:var(--bg-elevated); color:white; padding:1rem 1.5rem; border-radius:1rem; box-shadow:0 10px 25px -5px rgba(0,0,0,0.3); z-index:1000; display:flex; align-items:center; gap:0.75rem; border-left:4px solid ${colors[type]}; backdrop-filter:blur(8px);`;
+            n.innerHTML = `<i class="fas ${icons[type]}" style="color:${colors[type]};"></i> ${msg}`;
+            document.body.appendChild(n);
+            setTimeout(() => { n.remove(); }, 3000);
+        }
+
+        // Navigation and activity listeners
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active-section'));
+            document.getElementById(`${sectionId}Section`).classList.add('active-section');
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            document.querySelector(`.nav-item[data-section="${sectionId}"]`).classList.add('active');
+            registerUserActivity();  // any navigation counts as login
+        }
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', (e) => { e.preventDefault(); const section = item.dataset.section; if(section) showSection(section); });
+        });
+        document.getElementById('startTimerBtn')?.addEventListener('click', setAndStartTimer);
+        document.getElementById('resetTimerBtn')?.addEventListener('click', resetTimer);
+        document.getElementById('addAssetBtn')?.addEventListener('click', () => { registerUserActivity(); showNotification("Add Asset form (simulated)", "info"); });
+        document.getElementById('addBeneficiaryBtn')?.addEventListener('click', () => { registerUserActivity(); showNotification("Add Beneficiary form", "info"); });
+        document.getElementById('refreshAssetsBtn')?.addEventListener('click', () => { renderAssets(); registerUserActivity(); showNotification("Assets refreshed", "success"); });
+        document.getElementById('markAllReadBtn')?.addEventListener('click', () => { registerUserActivity(); showNotification("Notifications marked read", "success"); });
+        document.getElementById('editWillBtn')?.addEventListener('click', () => { registerUserActivity(); showNotification("Edit Will document", "info"); });
+        document.getElementById('logoutBtn')?.addEventListener('click', () => { showNotification("Logging out...", "success"); setTimeout(() => location.reload(), 1000); });
+        document.getElementById('userProfile')?.addEventListener('click', () => { registerUserActivity(); showNotification("Profile settings", "info"); });
+        document.getElementById('cancelDeleteBtn')?.addEventListener('click', closeDeleteModal);
+        document.getElementById('confirmDeleteBtn')?.addEventListener('click', confirmDelete);
+        document.getElementById('closeModalBtn')?.addEventListener('click', () => document.getElementById('infoModal').classList.remove('active'));
+        document.querySelector('.content')?.addEventListener('click', (e) => { if(!e.target.closest('.btn') || (!e.target.closest('#startTimerBtn') && !e.target.closest('#resetTimerBtn'))) registerUserActivity(); });
+        
+        renderAssets(); renderBeneficiaries();
+        setTimeout(() => showNotification('Welcome to Digital Legacy Vault! Set your inheritance timer.', 'success'), 500);
+    </script>
+</body>
+</html>

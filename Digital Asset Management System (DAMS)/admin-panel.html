@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAIS | Admin Control Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #05070c;
+            --bg-elevated: #0c0f1a;
+            --bg-card: #11141f;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-medium: rgba(255, 255, 255, 0.12);
+            --text-primary: #f0f3fa;
+            --text-secondary: #9aa4bf;
+            --text-muted: #6a728f;
+            --accent-cyan: #2dd4bf;
+            --accent-blue: #3b82f6;
+            --accent-violet: #8b5cf6;
+            --accent-gradient: linear-gradient(135deg, #2dd4bf 0%, #3b82f6 50%, #8b5cf6 100%);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --radius-xl: 28px;
+            --radius-lg: 20px;
+            --radius-md: 16px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-elevated); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 10px; }
+
+        /* Admin Login Overlay */
+        .admin-login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .admin-login-card {
+            background: var(--bg-elevated);
+            border-radius: var(--radius-xl);
+            padding: 2.5rem;
+            max-width: 450px;
+            width: 90%;
+            border: 1px solid var(--border-medium);
+            text-align: center;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .admin-login-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .admin-login-card input {
+            width: 100%;
+            padding: 0.9rem;
+            margin: 0.8rem 0;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-subtle);
+            border-radius: 1rem;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .admin-login-card input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 3px rgba(45,212,191,0.1);
+        }
+
+        /* Main Admin Panel */
+        .admin-panel {
+            display: none;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .container { max-width: 1600px; margin: 0 auto; padding: 1.5rem; }
+
+        .header {
+            background: rgba(5, 7, 12, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .logo span { background: linear-gradient(120deg, #fff, var(--accent-cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(17, 20, 31, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .stat-card h3 { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
+        .stat-card .value { font-size: 2rem; font-weight: 800; background: var(--accent-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+        .panel {
+            background: rgba(17, 20, 31, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .panel-title { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 0.75rem; }
+        .panel-title i { color: var(--accent-cyan); }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.625rem;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary { background: var(--accent-gradient); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(59,130,246,0.3); }
+        .btn-danger { background: linear-gradient(135deg, var(--danger), #dc2626); color: white; }
+        .btn-danger:hover { transform: translateY(-2px); }
+        .btn-secondary { background: rgba(255,255,255,0.05); color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+        .btn-secondary:hover { background: rgba(45,212,191,0.1); border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+        .table-container { overflow-x: auto; padding: 0 0.5rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th {
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text-secondary);
+            padding: 1rem 1.25rem;
+            text-align: left;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+            vertical-align: middle;
+            color: var(--text-secondary);
+        }
+        tr:hover td { background: rgba(45, 212, 191, 0.05); }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.375rem 0.875rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .status-active { background: rgba(16,185,129,0.15); color: var(--success); }
+        .status-pending { background: rgba(245,158,11,0.15); color: var(--warning); }
+
+        .action-btn {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            margin: 0 0.2rem;
+        }
+        .action-view { background: rgba(59,130,246,0.2); color: var(--accent-blue); }
+        .action-edit { background: rgba(45,212,191,0.15); color: var(--accent-cyan); }
+        .action-delete { background: rgba(239,68,68,0.15); color: var(--danger); }
+        .action-view:hover, .action-edit:hover, .action-delete:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(12px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--bg-elevated);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+        .modal-actions { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-elevated);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 1rem;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid var(--success);
+        }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .panel-header { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Login Overlay -->
+    <div id="adminLoginOverlay" class="admin-login-overlay">
+        <div class="admin-login-card">
+            <i class="fas fa-shield-haltered" style="font-size: 3rem; color: var(--accent-cyan); margin-bottom: 1rem;"></i>
+            <h2>Admin Access</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Enter secure credentials to access control panel</p>
+            <input type="text" id="adminEmail" placeholder="Admin Email" value="admin@dais.com">
+            <input type="password" id="adminPassword" placeholder="Password" value="admin123">
+            <button class="btn btn-primary" id="adminLoginBtn" style="width: 100%;"><i class="fas fa-key"></i> Access Admin Panel</button>
+            <p style="margin-top: 1rem; font-size: 0.7rem; color: var(--text-muted);">Demo: admin@dais.com / admin123</p>
+        </div>
+    </div>
+
+    <!-- Admin Panel (Hidden until login) -->
+    <div id="adminPanel" class="admin-panel">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon"><i class="fas fa-crown"></i></div>
+                    <span>DAIS | Admin Control Panel</span>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <span><i class="fas fa-user-shield"></i> <span id="adminName">Administrator</span></span>
+                    <button class="btn btn-danger" id="adminLogoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card"><h3>Total Users</h3><div class="value" id="statTotalUsers">0</div></div>
+                <div class="stat-card"><h3>Total Assets</h3><div class="value" id="statTotalAssets">0</div></div>
+                <div class="stat-card"><h3>Total Beneficiaries</h3><div class="value" id="statTotalBeneficiaries">0</div></div>
+                <div class="stat-card"><h3>Active Users</h3><div class="value" id="statActiveUsers">0</div></div>
+            </div>
+
+            <!-- Users Management Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title"><i class="fas fa-users"></i> System Users Management</div>
+                    <div class="panel-actions">
+                        <button class="btn btn-primary" id="addUserBtn"><i class="fas fa-plus"></i> Add User</button>
+                        <button class="btn btn-secondary" id="refreshUsersBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="usersTable">
+                        <thead>
+                            <tr><th>ID</th><th>Name</th><th>Email</th><th>Assets</th><th>Beneficiaries</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Assets Overview Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title"><i class="fas fa-coins"></i> All Assets Overview</div>
+                </div>
+                <div class="table-container">
+                    <table id="allAssetsTable">
+                        <thead><tr><th>User</th><th>Asset Name</th><th>Type</th><th>Value</th><th>Status</th></tr></thead>
+                        <tbody id="allAssetsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--warning); margin-bottom: 1rem;"></i>
+            <h3>Confirm Deletion</h3>
+            <p id="deleteMessage" style="margin: 1rem 0;">Are you sure?</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editUserModal" class="modal">
+        <div class="modal-content" style="max-width: 450px;">
+            <h3><i class="fas fa-edit"></i> Edit User</h3>
+            <div style="margin: 1rem 0;">
+                <input type="text" id="editUserName" placeholder="Full Name" style="width:100%; padding:0.8rem; background:rgba(0,0,0,0.4); border:1px solid var(--border-subtle); border-radius:0.75rem; color:white; margin-bottom:0.8rem;">
+                <input type="email" id="editUserEmail" placeholder="Email" style="width:100%; padding:0.8rem; background:rgba(0,0,0,0.4); border:1px solid var(--border-subtle); border-radius:0.75rem; color:white;">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="closeEditModal">Cancel</button>
+                <button class="btn btn-primary" id="saveEditBtn">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global data
+        let allUsers = [];
+        let currentEditUserId = null;
+        let pendingDelete = null;
+
+        // Load users from localStorage
+        function loadAllUsers() {
+            const storedUsers = localStorage.getItem('dais_users');
+            if (storedUsers) {
+                allUsers = JSON.parse(storedUsers);
+            } else {
+                // Create default admin and demo user
+                allUsers = [
+                    { id: 1, name: "Administrator", email: "admin@dais.com", password: "admin123", isAdmin: true },
+                    { id: Date.now(), name: "Demo User", email: "user@demo.com", password: "user123", isAdmin: false }
+                ];
+                saveAllUsers();
+            }
+            
+            // Load user-specific data for each user
+            allUsers.forEach(user => {
+                if (!user.isAdmin) {
+                    const assetsKey = `dais_userdata_${user.id}_assets`;
+                    const beneficiariesKey = `dais_userdata_${user.id}_beneficiaries`;
+                    if (!localStorage.getItem(assetsKey)) {
+                        // Initialize with default data
+                        const defaultAssets = [
+                            { id: 1, name: "Bitcoin Wallet", type: "Cryptocurrency", value: 124500, status: "Verified" },
+                            { id: 2, name: "Ethereum Vault", type: "Cryptocurrency", value: 87200, status: "Verified" },
+                            { id: 3, name: "Property Deed", type: "Real Estate", value: 340000, status: "Pending" }
+                        ];
+                        localStorage.setItem(assetsKey, JSON.stringify(defaultAssets));
+                        
+                        const defaultBeneficiaries = [
+                            { id: 1, name: "Sarah Doe", relationship: "Spouse", allocation: 50, status: "Active" },
+                            { id: 2, name: "Michael Doe", relationship: "Son", allocation: 25, status: "Active" },
+                            { id: 3, name: "Emily Doe", relationship: "Daughter", allocation: 25, status: "Active" }
+                        ];
+                        localStorage.setItem(beneficiariesKey, JSON.stringify(defaultBeneficiaries));
+                    }
+                }
+            });
+        }
+
+        function saveAllUsers() {
+            localStorage.setItem('dais_users', JSON.stringify(allUsers));
+        }
+
+        function getUserAssets(userId) {
+            const assets = localStorage.getItem(`dais_userdata_${userId}_assets`);
+            return assets ? JSON.parse(assets) : [];
+        }
+
+        function getUserBeneficiaries(userId) {
+            const beneficiaries = localStorage.getItem(`dais_userdata_${userId}_beneficiaries`);
+            return beneficiaries ? JSON.parse(beneficiaries) : [];
+        }
+
+        function saveUserAssets(userId, assets) {
+            localStorage.setItem(`dais_userdata_${userId}_assets`, JSON.stringify(assets));
+        }
+
+        function saveUserBeneficiaries(userId, beneficiaries) {
+            localStorage.setItem(`dais_userdata_${userId}_beneficiaries`, JSON.stringify(beneficiaries));
+        }
+
+        // Render users table
+        function renderUsersTable() {
+            const tbody = document.getElementById('usersTableBody');
+            let totalAssets = 0;
+            let totalBeneficiaries = 0;
+            let activeUsers = 0;
+            
+            tbody.innerHTML = allUsers.filter(u => !u.isAdmin).map(user => {
+                const assets = getUserAssets(user.id);
+                const beneficiaries = getUserBeneficiaries(user.id);
+                totalAssets += assets.length;
+                totalBeneficiaries += beneficiaries.length;
+                activeUsers++;
+                
+                return `
+                    <tr>
+                        <td>#${user.id}</td>
+                        <td><strong>${user.name}</strong></td>
+                        <td>${user.email}</td>
+                        <td>${assets.length}</td>
+                        <td>${beneficiaries.length}</td>
+                        <td><span class="status-badge status-active">Active</span></td>
+                        <td>
+                            <button class="action-btn action-view" onclick="viewUserAssets(${user.id})"><i class="fas fa-eye"></i> Assets</button>
+                            <button class="action-btn action-edit" onclick="editUser(${user.id})"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="action-btn action-delete" onclick="deleteUser(${user.id})"><i class="fas fa-trash"></i> Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            document.getElementById('statTotalUsers').innerText = allUsers.filter(u => !u.isAdmin).length;
+            document.getElementById('statTotalAssets').innerText = totalAssets;
+            document.getElementById('statTotalBeneficiaries').innerText = totalBeneficiaries;
+            document.getElementById('statActiveUsers').innerText = activeUsers;
+            
+            renderAllAssetsTable();
+        }
+
+        // Render all assets from all users
+        function renderAllAssetsTable() {
+            const tbody = document.getElementById('allAssetsTableBody');
+            let allAssetsHtml = '';
+            
+            allUsers.filter(u => !u.isAdmin).forEach(user => {
+                const assets = getUserAssets(user.id);
+                assets.forEach(asset => {
+                    allAssetsHtml += `
+                        <tr>
+                            <td><strong>${user.name}</strong></td>
+                            <td>${asset.name}</td>
+                            <td>${asset.type}</td>
+                            <td class="value" style="color: var(--accent-cyan);">$${asset.value.toLocaleString()}</td>
+                            <td><span class="status-badge ${asset.status === 'Verified' ? 'status-active' : 'status-pending'}">${asset.status}</span></td>
+                        </tr>
+                    `;
+                });
+            });
+            
+            tbody.innerHTML = allAssetsHtml || '<tr><td colspan="5" style="text-align: center;">No assets found</td></tr>';
+        }
+
+        // View user assets (alert for demo)
+        function viewUserAssets(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            const assets = getUserAssets(userId);
+            let assetList = assets.map(a => `${a.name}: $${a.value.toLocaleString()} (${a.status})`).join('\n');
+            alert(`📦 Assets for ${user.name}:\n\n${assetList || 'No assets found'}`);
+        }
+
+        // Edit user
+        function editUser(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            if (user && !user.isAdmin) {
+                currentEditUserId = userId;
+                document.getElementById('editUserName').value = user.name;
+                document.getElementById('editUserEmail').value = user.email;
+                document.getElementById('editUserModal').classList.add('active');
+            }
+        }
+
+        // Save edited user
+        function saveEditedUser() {
+            const newName = document.getElementById('editUserName').value.trim();
+            const newEmail = document.getElementById('editUserEmail').value.trim();
+            if (newName && newEmail) {
+                const userIndex = allUsers.findIndex(u => u.id === currentEditUserId);
+                if (userIndex !== -1) {
+                    allUsers[userIndex].name = newName;
+                    allUsers[userIndex].email = newEmail;
+                    saveAllUsers();
+                    renderUsersTable();
+                    showToast(`User updated successfully`);
+                }
+            }
+            document.getElementById('editUserModal').classList.remove('active');
+        }
+
+        // Delete user
+        function deleteUser(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            pendingDelete = { type: 'user', id: userId, name: user.name };
+            document.getElementById('deleteMessage').innerText = `Delete user "${user.name}"? This will also delete all their assets and beneficiaries.`;
+            document.getElementById('deleteModal').classList.add('active');
+        }
+
+        // Add new user
+        function addNewUser() {
+            const name = prompt("Enter user's full name:");
+            if (!name) return;
+            const email = prompt("Enter user's email:");
+            if (!email) return;
+            const password = prompt("Enter password:");
+            if (!password) return;
+            
+            const newUser = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                password: password,
+                isAdmin: false
+            };
+            
+            allUsers.push(newUser);
+            saveAllUsers();
+            
+            // Initialize empty assets and beneficiaries for new user
+            localStorage.setItem(`dais_userdata_${newUser.id}_assets`, JSON.stringify([]));
+            localStorage.setItem(`dais_userdata_${newUser.id}_beneficiaries`, JSON.stringify([]));
+            
+            renderUsersTable();
+            showToast(`User "${name}" added successfully`);
+        }
+
+        function confirmDelete() {
+            if (pendingDelete && pendingDelete.type === 'user') {
+                // Delete user from array
+                allUsers = allUsers.filter(u => u.id !== pendingDelete.id);
+                saveAllUsers();
+                
+                // Delete user's data from localStorage
+                localStorage.removeItem(`dais_userdata_${pendingDelete.id}_assets`);
+                localStorage.removeItem(`dais_userdata_${pendingDelete.id}_beneficiaries`);
+                
+                renderUsersTable();
+                showToast(`User "${pendingDelete.name}" deleted successfully`);
+            }
+            closeDeleteModal();
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('active');
+            pendingDelete = null;
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Admin Authentication
+        function checkAdminAuth() {
+            const adminLoggedIn = sessionStorage.getItem('admin_logged_in');
+            if (adminLoggedIn === 'true') {
+                document.getElementById('adminLoginOverlay').style.display = 'none';
+                document.getElementById('adminPanel').classList.add('active');
+                loadAllUsers();
+                renderUsersTable();
+            }
+        }
+
+        function adminLogin() {
+            const email = document.getElementById('adminEmail').value.trim();
+            const password = document.getElementById('adminPassword').value;
+            
+            if (email === 'admin@dais.com' && password === 'admin123') {
+                sessionStorage.setItem('admin_logged_in', 'true');
+                document.getElementById('adminLoginOverlay').style.display = 'none';
+                document.getElementById('adminPanel').classList.add('active');
+                loadAllUsers();
+                renderUsersTable();
+                showToast('Welcome to Admin Control Panel');
+            } else {
+                alert('Invalid admin credentials. Use admin@dais.com / admin123');
+            }
+        }
+
+        function adminLogout() {
+            sessionStorage.removeItem('admin_logged_in');
+            document.getElementById('adminLoginOverlay').style.display = 'flex';
+            document.getElementById('adminPanel').classList.remove('active');
+        }
+
+        // Secret keyboard shortcut to show admin login (Ctrl+Shift+A)
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+                document.getElementById('adminLoginOverlay').style.display = 'flex';
+                document.getElementById('adminPanel').classList.remove('active');
+                sessionStorage.removeItem('admin_logged_in');
+            }
+        });
+
+        // Event listeners
+        document.getElementById('adminLoginBtn')?.addEventListener('click', adminLogin);
+        document.getElementById('adminLogoutBtn')?.addEventListener('click', adminLogout);
+        document.getElementById('addUserBtn')?.addEventListener('click', addNewUser);
+        document.getElementById('refreshUsersBtn')?.addEventListener('click', () => { renderUsersTable(); showToast('Data refreshed'); });
+        document.getElementById('cancelDeleteBtn')?.addEventListener('click', closeDeleteModal);
+        document.getElementById('confirmDeleteBtn')?.addEventListener('click', confirmDelete);
+        document.getElementById('closeEditModal')?.addEventListener('click', () => document.getElementById('editUserModal').classList.remove('active'));
+        document.getElementById('saveEditBtn')?.addEventListener('click', saveEditedUser);
+        
+        // Check if already logged in
+        checkAdminAuth();
+        
+        // Make functions global for onclick
+        window.viewUserAssets = viewUserAssets;
+        window.editUser = editUser;
+        window.deleteUser = deleteUser;
+    </script>
+</body>
+</html>
